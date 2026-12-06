@@ -105,6 +105,59 @@ defmodule PinchflatWeb.Sources.SourceLive.IndexTableLiveTest do
     end
   end
 
+  describe "when testing filtering" do
+    test "shows only sources matching the filter", %{conn: conn} do
+      source_fixture(custom_name: "Practical Engineering")
+      source_fixture(custom_name: "Cooking Channel")
+
+      {:ok, view, _html} = live_isolated(conn, IndexTableLive, session: create_session())
+      html = filter(view, "engineer")
+
+      assert html =~ "Practical Engineering"
+      refute html =~ "Cooking Channel"
+    end
+
+    test "says so when nothing matches", %{conn: conn} do
+      source_fixture(custom_name: "Practical Engineering")
+
+      {:ok, view, _html} = live_isolated(conn, IndexTableLive, session: create_session())
+
+      # The quotes around the term are HTML-escaped in the rendered output
+      assert filter(view, "zzzz") =~ "No sources match &quot;zzzz&quot;"
+    end
+
+    test "paginates the filtered results from the first page", %{conn: conn} do
+      source_fixture(custom_name: "Match A")
+      source_fixture(custom_name: "Match B")
+      source_fixture(custom_name: "Other")
+
+      session = Map.merge(create_session(), %{"results_per_page" => 1})
+      {:ok, view, _html} = live_isolated(conn, IndexTableLive, session: session)
+
+      # Go to page 2 of the unfiltered list first
+      click_element(view, "span.pagination-next")
+      filter(view, "match")
+
+      assert render_element(view, "tbody") =~ "Match A"
+
+      click_element(view, "span.pagination-next")
+      assert render_element(view, "tbody") =~ "Match B"
+      refute render_element(view, "tbody") =~ "Other"
+    end
+
+    test "clearing the filter shows every source again", %{conn: conn} do
+      source_fixture(custom_name: "Practical Engineering")
+      source_fixture(custom_name: "Cooking Channel")
+
+      {:ok, view, _html} = live_isolated(conn, IndexTableLive, session: create_session())
+      filter(view, "engineer")
+      html = filter(view, "")
+
+      assert html =~ "Practical Engineering"
+      assert html =~ "Cooking Channel"
+    end
+  end
+
   describe "when testing the enable toggle" do
     test "updates the source's enabled status", %{conn: conn} do
       source = source_fixture(enabled: true)
@@ -122,6 +175,12 @@ defmodule PinchflatWeb.Sources.SourceLive.IndexTableLiveTest do
     view
     |> element(selector, text_filter)
     |> render_click()
+  end
+
+  defp filter(view, term) do
+    view
+    |> element("form[phx-change=search_term]")
+    |> render_change(%{"q" => term})
   end
 
   defp render_element(view, selector) do

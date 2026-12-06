@@ -46,6 +46,7 @@ defmodule PinchflatWeb.Router do
 
     resources "/media_profiles", MediaProfiles.MediaProfileController
     resources "/search", Searches.SearchController, only: [:show], singleton: true
+    get "/search/suggestions", Searches.SearchController, :suggestions
 
     resources "/settings", Settings.SettingController, only: [:show, :update], singleton: true
     get "/app_info", Settings.SettingController, :app_info

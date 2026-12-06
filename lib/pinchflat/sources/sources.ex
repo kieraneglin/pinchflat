@@ -62,6 +62,63 @@ defmodule Pinchflat.Sources do
   end
 
   @doc """
+  Returns sources whose name or collection (channel/playlist) name contains the
+  search term, ignoring case. Sources marked for deletion are excluded.
+
+  Options:
+    - `:limit` - the maximum number of sources to return (default 50)
+
+  Returns [%Source{}, ...]
+  """
+  def search(search_term, opts \\ []) do
+    limit = Keyword.get(opts, :limit, 50)
+
+    case name_filter(search_term) do
+      nil ->
+        []
+
+      filter ->
+        from(s in Source,
+          as: :source,
+          where: is_nil(s.marked_for_deletion_at),
+          where: ^filter,
+          order_by: [asc: fragment("? COLLATE NOCASE", s.custom_name)],
+          limit: ^limit
+        )
+        |> Repo.all()
+    end
+  end
+
+  @doc """
+  Builds a query filter matching sources whose name or collection name contains
+  the search term, ignoring case. The query must name its source binding `:source`.
+
+  Returns nil for a blank term so callers can skip filtering.
+
+  Returns %Ecto.Query.DynamicExpr{} | nil
+  """
+  def name_filter(search_term) do
+    case String.trim(search_term || "") do
+      "" ->
+        nil
+
+      term ->
+        pattern = "%" <> escape_like(term) <> "%"
+
+        dynamic(
+          [source: s],
+          fragment("? LIKE ? ESCAPE '\\'", s.custom_name, ^pattern) or
+            fragment("? LIKE ? ESCAPE '\\'", s.collection_name, ^pattern)
+        )
+    end
+  end
+
+  # Makes %, _ and \ match literally in a LIKE pattern
+  defp escape_like(term) do
+    String.replace(term, ["\\", "%", "_"], fn char -> "\\" <> char end)
+  end
+
+  @doc """
   Gets a single source.
 
   Returns %Source{}. Raises `Ecto.NoResultsError` if the Source does not exist.

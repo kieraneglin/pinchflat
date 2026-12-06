@@ -13,7 +13,14 @@
       </button>
     </div>
     <div class="bg-meta-4 rounded-md w-4/6 lg:w-3/6 xl:w-2/6">
-      <div class="relative">
+      <div
+        class="relative"
+        data-suggestions-url={~p"/search/suggestions"}
+        data-initial-term={@params["q"]}
+        x-data="liveSearch($el.dataset.suggestionsUrl, $el.dataset.initialTerm || '')"
+        @click.outside="open = false"
+        @keydown.escape="open = false"
+      >
         <span class="absolute left-2 top-1/2 -translate-y-1/2 flex">
           <.icon name="hero-magnifying-glass" />
         </span>
@@ -21,11 +28,52 @@
           <input
             type="text"
             name="q"
-            value={@params["q"]}
-            placeholder="Search all media..."
+            placeholder="Search sources and media..."
             class="w-full bg-transparent pl-9 pr-4 border-0 focus:ring-0 focus:outline-none"
+            autocomplete="off"
+            x-model="term"
+            @input.debounce.250ms="fetchResults()"
+            @focus="open = hasResults()"
           />
         </form>
+        <div
+          x-show="open"
+          x-cloak
+          class="absolute left-0 right-0 mt-2 z-99999 max-h-[70vh] overflow-y-auto rounded-md border border-strokedark bg-boxdark shadow-default"
+        >
+          <template x-if="results.sources.length > 0">
+            <section class="py-2">
+              <h4 class="px-4 py-1 text-xs font-semibold uppercase text-bodydark2">Sources</h4>
+              <template x-for="source in results.sources" x-bind:key="source.url">
+                <div class="flex items-center justify-between gap-2 px-4 py-2 hover:bg-meta-4">
+                  <a x-bind:href="source.url" x-text="source.name" class="truncate text-white"></a>
+                  <a x-bind:href="source.edit_url" title="Edit source" class="flex shrink-0">
+                    <span class="hero-pencil-square h-5 w-5"></span>
+                  </a>
+                </div>
+              </template>
+            </section>
+          </template>
+          <template x-if="results.media.length > 0">
+            <section class="py-2 border-t border-strokedark">
+              <h4 class="px-4 py-1 text-xs font-semibold uppercase text-bodydark2">Media</h4>
+              <template x-for="media in results.media" x-bind:key="media.url">
+                <a
+                  x-bind:href="media.url"
+                  x-text="media.title"
+                  class="block truncate px-4 py-2 text-white hover:bg-meta-4"
+                >
+                </a>
+              </template>
+            </section>
+          </template>
+          <a
+            x-bind:href={"'#{~p"/search"}?q=' + encodeURIComponent(term)"}
+            class="block border-t border-strokedark px-4 py-3 text-sm hover:bg-meta-4"
+          >
+            See all results
+          </a>
+        </div>
       </div>
     </div>
   </div>

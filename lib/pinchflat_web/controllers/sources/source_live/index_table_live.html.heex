@@ -1,4 +1,27 @@
 <div class="flex flex-col min-w-max">
+  <header class="flex justify-end p-4">
+    <div class="bg-meta-4 rounded-md w-full sm:w-72">
+      <div class="relative">
+        <span class="absolute left-2 top-1/2 -translate-y-1/2 flex">
+          <.icon name="hero-magnifying-glass" />
+        </span>
+        <form phx-change="search_term" phx-submit="search_term">
+          <input
+            type="text"
+            name="q"
+            value={@search_term}
+            placeholder="Filter sources..."
+            class="w-full bg-transparent pl-9 pr-4 border-0 focus:ring-0 focus:outline-none text-white"
+            phx-debounce="200"
+            autocomplete="off"
+          />
+        </form>
+      </div>
+    </div>
+  </header>
+  <p :if={@sources == [] && @search_term != ""} class="px-4 pb-4 text-white">
+    No sources match "{@search_term}"
+  </p>
   <.table rows={@sources} table_class="text-white" sort_key={@sort_key} sort_direction={@sort_direction}>
     <:col :let={source} label="Name" sort_key="custom_name" class="truncate max-w-xs">
       <.subtle_link href={~p"/sources/#{source.id}"}>
