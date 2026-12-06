@@ -36,6 +36,47 @@ window.isVersionSeen = (versionString) => {
   return localStorage.getItem('seenVersion') === versionString
 }
 
+// Live results for the header search box. Shows a few matching sources and media
+// items while typing; pressing enter still submits to the full search page.
+window.liveSearch = (suggestionsUrl, initialTerm = '') => ({
+  term: initialTerm,
+  open: false,
+  results: { sources: [], media: [] },
+  controller: null,
+
+  hasResults() {
+    return this.results.sources.length > 0 || this.results.media.length > 0
+  },
+
+  async fetchResults() {
+    const term = this.term.trim()
+
+    if (term.length < 2) {
+      this.results = { sources: [], media: [] }
+      this.open = false
+      return
+    }
+
+    // Cancel the request for an earlier keystroke so its response can't arrive
+    // after, and overwrite, the results for the current term
+    if (this.controller) this.controller.abort()
+    this.controller = new AbortController()
+
+    try {
+      const response = await fetch(`${suggestionsUrl}?q=${encodeURIComponent(term)}`, {
+        signal: this.controller.signal
+      })
+
+      if (!response.ok) return
+
+      this.results = await response.json()
+      this.open = this.hasResults()
+    } catch (error) {
+      if (error.name !== 'AbortError') console.error(error)
+    }
+  }
+})
+
 window.dispatchFor = (elementOrId, eventName, detail = {}) => {
   const element =
     typeof elementOrId === 'string' ? document.getElementById(elementOrId) : elementOrId

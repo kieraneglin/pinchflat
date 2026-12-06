@@ -7,6 +7,7 @@ defmodule PinchflatWeb.Sources.SourceLive.IndexTableLive do
   import PinchflatWeb.Helpers.PaginationHelpers
 
   alias Pinchflat.Repo
+  alias Pinchflat.Sources
   alias Pinchflat.Sources.Source
   alias Pinchflat.Media.MediaItem
 
@@ -17,9 +18,10 @@ defmodule PinchflatWeb.Sources.SourceLive.IndexTableLive do
       Map.merge(
         %{
           sort_key: session["initial_sort_key"],
-          sort_direction: session["initial_sort_direction"]
+          sort_direction: session["initial_sort_direction"],
+          search_term: ""
         },
-        get_pagination_attributes(sources_query(), 1, limit)
+        get_pagination_attributes(sources_query(""), 1, limit)
       )
 
     socket
@@ -32,7 +34,16 @@ defmodule PinchflatWeb.Sources.SourceLive.IndexTableLive do
     new_page = update_page_number(assigns.page, direction, assigns.total_pages)
 
     socket
-    |> assign(get_pagination_attributes(sources_query(), new_page, assigns.limit))
+    |> assign(get_pagination_attributes(sources_query(assigns.search_term), new_page, assigns.limit))
+    |> set_sources()
+    |> then(&{:noreply, &1})
+  end
+
+  # Filtering always goes back to the first page of the filtered results
+  def handle_event("search_term", %{"q" => search_term}, %{assigns: assigns} = socket) do
+    socket
+    |> assign(:search_term, search_term)
+    |> assign(get_pagination_attributes(sources_query(search_term), 1, assigns.limit))
     |> set_sources()
     |> then(&{:noreply, &1})
   end
@@ -60,7 +71,8 @@ defmodule PinchflatWeb.Sources.SourceLive.IndexTableLive do
 
   defp set_sources(%{assigns: assigns} = socket) do
     sources =
-      sources_query()
+      assigns.search_term
+      |> sources_query()
       |> order_by(^[{assigns.sort_direction, sort_attr(assigns.sort_key)}, asc: :id])
       |> limit(^assigns.limit)
       |> offset(^assigns.offset)
@@ -69,7 +81,14 @@ defmodule PinchflatWeb.Sources.SourceLive.IndexTableLive do
     assign(socket, %{sources: sources})
   end
 
-  defp sources_query do
+  defp sources_query(search_term) do
+    case Sources.name_filter(search_term) do
+      nil -> base_sources_query()
+      filter -> where(base_sources_query(), ^filter)
+    end
+  end
+
+  defp base_sources_query do
     downloaded_subquery =
       from(
         m in MediaItem,
