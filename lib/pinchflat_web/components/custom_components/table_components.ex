@@ -27,44 +27,57 @@ defmodule PinchflatWeb.CustomComponents.TableComponents do
     attr :label, :string
     attr :class, :string
     attr :sort_key, :string
+
+    attr :mobile_hidden, :boolean,
+      doc: "hides the column on small screens. Use for secondary columns so the table fits on a phone"
   end
 
+  # The table scrolls horizontally inside its own wrapper so that anything rendered
+  # after it (eg: pagination controls) stays in view on narrow screens instead of
+  # scrolling away with the table.
   def table(assigns) do
     ~H"""
-    <table class={["w-full table-auto bg-boxdark", @table_class]}>
-      <thead>
-        <tr class="text-left bg-meta-4">
-          <th
-            :for={col <- @col}
-            class={["px-4 py-4 font-medium text-white", col[:sort_key] && "cursor-pointer"]}
-            phx-click={col[:sort_key] && "sort_update"}
-            phx-value-sort_key={col[:sort_key]}
-          >
-            <div class="relative">
-              {col[:label]}
-              <.icon
-                :if={to_string(@sort_key) == col[:sort_key]}
-                name={if @sort_direction == :asc, do: "hero-chevron-up", else: "hero-chevron-down"}
-                class="w-3 h-3 mt-2 ml-1 absolute"
-              />
-            </div>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr :for={row <- @rows} class="hover:bg-strokedark">
-          <td
-            :for={col <- @col}
-            class={[
-              "px-4 py-5",
-              col[:class]
-            ]}
-          >
-            {render_slot(col, @row_item.(row))}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="max-w-full overflow-x-auto">
+      <table class={["w-full table-auto bg-boxdark", @table_class]}>
+        <thead>
+          <tr class="text-left bg-meta-4">
+            <th
+              :for={col <- @col}
+              class={[
+                "px-4 py-4 font-medium text-white",
+                col[:sort_key] && "cursor-pointer",
+                col[:mobile_hidden] && "hidden md:table-cell"
+              ]}
+              phx-click={col[:sort_key] && "sort_update"}
+              phx-value-sort_key={col[:sort_key]}
+            >
+              <div class="relative">
+                {col[:label]}
+                <.icon
+                  :if={to_string(@sort_key) == col[:sort_key]}
+                  name={if @sort_direction == :asc, do: "hero-chevron-up", else: "hero-chevron-down"}
+                  class="w-3 h-3 mt-2 ml-1 absolute"
+                />
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={row <- @rows} class="hover:bg-strokedark">
+            <td
+              :for={col <- @col}
+              class={[
+                "px-4 py-5",
+                col[:class],
+                col[:mobile_hidden] && "hidden md:table-cell"
+              ]}
+            >
+              {render_slot(col, @row_item.(row))}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     """
   end
 
@@ -85,7 +98,7 @@ defmodule PinchflatWeb.CustomComponents.TableComponents do
         <li>
           <span
             class={[
-              "pagination-prev h-8 w-8 items-center justify-center rounded",
+              "pagination-prev flex h-10 w-10 md:h-8 md:w-8 items-center justify-center rounded",
               @page_number != 1 && "cursor-pointer hover:bg-primary hover:text-white",
               @page_number <= 1 && "cursor-not-allowed"
             ]}
@@ -103,7 +116,7 @@ defmodule PinchflatWeb.CustomComponents.TableComponents do
         <li>
           <span
             class={[
-              "pagination-next flex h-8 w-8 items-center justify-center rounded",
+              "pagination-next flex h-10 w-10 md:h-8 md:w-8 items-center justify-center rounded",
               @page_number != @total_pages && "cursor-pointer hover:bg-primary hover:text-white",
               @page_number >= @total_pages && "cursor-not-allowed"
             ]}

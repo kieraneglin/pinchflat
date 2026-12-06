@@ -26,41 +26,39 @@ defmodule Pinchflat.Pages.HistoryTableLive do
           Showing <.localized_number number={length(@records)} /> of <.localized_number number={@total_record_count} />
         </span>
       </span>
-      <div class="max-w-full overflow-x-auto">
-        <.table rows={@records} table_class="text-white">
-          <:col :let={media_item} label="Title" class="max-w-xs">
-            <section class="flex items-center space-x-1">
-              <.tooltip
-                :if={media_item.last_error}
-                tooltip={media_item.last_error}
-                position="bottom-right"
-                tooltip_class="w-64"
-              >
-                <.icon name="hero-exclamation-circle-solid" class="text-red-500" />
-              </.tooltip>
-              <span class="truncate">
-                <.subtle_link href={~p"/sources/#{media_item.source_id}/media/#{media_item.id}"}>
-                  {media_item.title}
-                </.subtle_link>
-              </span>
-            </section>
-          </:col>
-          <:col :let={media_item} label="Upload Date">
-            {DateTime.to_date(media_item.uploaded_at)}
-          </:col>
-          <:col :let={media_item} label="Indexed At">
-            {format_datetime(media_item.inserted_at)}
-          </:col>
-          <:col :let={media_item} label="Downloaded At">
-            {format_datetime(media_item.media_downloaded_at)}
-          </:col>
-          <:col :let={media_item} label="Source" class="truncate max-w-xs">
-            <.subtle_link href={~p"/sources/#{media_item.source_id}"}>
-              {media_item.source.custom_name}
-            </.subtle_link>
-          </:col>
-        </.table>
-      </div>
+      <.table rows={@records} table_class="text-white">
+        <:col :let={media_item} label="Title" class="max-w-xs">
+          <section class="flex items-center space-x-1">
+            <.tooltip
+              :if={media_item.last_error}
+              tooltip={media_item.last_error}
+              position="bottom-right"
+              tooltip_class="w-64"
+            >
+              <.icon name="hero-exclamation-circle-solid" class="text-red-500" />
+            </.tooltip>
+            <span class="truncate">
+              <.subtle_link href={~p"/sources/#{media_item.source_id}/media/#{media_item.id}"}>
+                {media_item.title}
+              </.subtle_link>
+            </span>
+          </section>
+        </:col>
+        <:col :let={media_item} label="Upload Date" mobile_hidden>
+          {DateTime.to_date(media_item.uploaded_at)}
+        </:col>
+        <:col :let={media_item} label="Indexed At" mobile_hidden>
+          {format_datetime(media_item.inserted_at)}
+        </:col>
+        <:col :let={media_item} label="Downloaded At" mobile_hidden>
+          {format_datetime(media_item.media_downloaded_at)}
+        </:col>
+        <:col :let={media_item} label="Source" class="truncate max-w-xs">
+          <.subtle_link href={~p"/sources/#{media_item.source_id}"}>
+            {media_item.source.custom_name}
+          </.subtle_link>
+        </:col>
+      </.table>
       <section class="flex justify-center mt-5">
         <.live_pagination_controls page_number={@page} total_pages={@total_pages} />
       </section>
