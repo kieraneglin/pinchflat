@@ -5,7 +5,7 @@
         {source.custom_name}
       </.subtle_link>
     </:col>
-    <:col :let={source} label="Pending" sort_key="pending_count" mobile_hidden>
+    <:col :let={source} label="Pending" sort_key="pending_count">
       <.subtle_link href={~p"/sources/#{source.id}/#tab-pending"}>
         <.localized_number number={source.pending_count} />
       </.subtle_link>

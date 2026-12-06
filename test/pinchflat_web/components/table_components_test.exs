@@ -5,34 +5,46 @@ defmodule PinchflatWeb.CustomComponents.TableComponentsTest do
   import Phoenix.LiveViewTest
   import PinchflatWeb.CustomComponents.TableComponents
 
+  defp render_table(assigns) do
+    rendered_to_string(~H"""
+    <.table rows={@rows}>
+      <:col :let={row} label="Name">{row.name}</:col>
+      <:col :let={row} label="Size" mobile_hidden>{row.size}</:col>
+      <:col :let={_row} label="" class="flex justify-end">edit</:col>
+    </.table>
+    """)
+  end
+
   describe "table/1" do
-    test "scrolls horizontally inside its own wrapper" do
-      assigns = %{rows: [%{name: "a"}]}
+    setup do
+      {:ok, html: render_table(%{rows: [%{name: "a", size: "1 MB"}]})}
+    end
 
-      html =
-        rendered_to_string(~H"""
-        <.table rows={@rows}>
-          <:col :let={row} label="Name">{row.name}</:col>
-        </.table>
-        """)
-
+    test "scrolls horizontally inside its own wrapper", %{html: html} do
       assert html =~ ~r/<div class="max-w-full overflow-x-auto">\s*<table/
     end
 
-    test "hides mobile_hidden columns on small screens" do
-      assigns = %{rows: [%{name: "a", size: "1 MB"}]}
+    test "hides the header row on small screens", %{html: html} do
+      assert html =~ ~s(<thead class="hidden md:table-header-group">)
+    end
 
-      html =
-        rendered_to_string(~H"""
-        <.table rows={@rows}>
-          <:col :let={row} label="Name">{row.name}</:col>
-          <:col :let={row} label="Size" mobile_hidden>{row.size}</:col>
-        </.table>
-        """)
+    test "labels each cell so it can be shown as a card line", %{html: html} do
+      assert html =~ ~s(data-label="Name")
+      assert html =~ ~s(data-label="Size")
+      assert html =~ "before:content-[attr(data-label)]"
+    end
 
-      # Once for the header cell and once for the row's cell
-      assert length(Regex.scan(~r/hidden md:table-cell/, html)) == 2
-      assert html =~ ~r/<th class="[^"]*hidden md:table-cell[^"]*">\s*<div class="relative">\s*Size/
+    test "leaves mobile_hidden columns out of the card layout", %{html: html} do
+      assert [_] = Regex.scan(~r/<td[^>]*data-label="Size"[^>]*hidden md:table-cell/, html)
+      refute html =~ ~r/<td[^>]*data-label="Name"[^>]*hidden md:table-cell/
+    end
+
+    test "keeps the display class of columns that set their own", %{html: html} do
+      [actions_cell] = Regex.run(~r/<td[^>]*data-label=""[^>]*>/, html)
+
+      assert actions_cell =~ "flex justify-end"
+      refute actions_cell =~ "md:table-cell"
+      refute actions_cell =~ "before:content-[attr(data-label)]"
     end
   end
 end

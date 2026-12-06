@@ -50,7 +50,7 @@ defmodule Pinchflat.Pages.HistoryTableLive do
         <:col :let={media_item} label="Indexed At" mobile_hidden>
           {format_datetime(media_item.inserted_at)}
         </:col>
-        <:col :let={media_item} label="Downloaded At" mobile_hidden>
+        <:col :let={media_item} label="Downloaded At">
           {format_datetime(media_item.media_downloaded_at)}
         </:col>
         <:col :let={media_item} label="Source" class="truncate max-w-xs">

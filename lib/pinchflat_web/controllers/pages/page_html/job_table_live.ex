@@ -28,7 +28,7 @@ defmodule Pinchflat.Pages.JobTableLive do
       <:col :let={task} label="Attempt No." mobile_hidden>
         {task.job.attempt}
       </:col>
-      <:col :let={task} label="Started At" mobile_hidden>
+      <:col :let={task} label="Started At">
         {format_datetime(task.job.attempted_at)}
       </:col>
     </.table>
