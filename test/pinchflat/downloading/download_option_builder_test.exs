@@ -57,6 +57,31 @@ defmodule Pinchflat.Downloading.DownloadOptionBuilderTest do
     end
   end
 
+  describe "build/1 when a temp download directory is configured" do
+    setup do
+      Application.put_env(:pinchflat, :temp_download_directory, "/tmp/test/temp_downloads")
+      on_exit(fn -> Application.delete_env(:pinchflat, :temp_download_directory) end)
+    end
+
+    test "downloads into the temp directory", %{media_item: media_item} do
+      assert {:ok, res} = DownloadOptionBuilder.build(media_item)
+
+      assert {:output, "/tmp/test/temp_downloads/%(title)S.%(ext)s"} in res
+    end
+
+    test "writes the thumbnail into the temp directory", %{media_item: media_item} do
+      media_item = update_media_profile_attribute(media_item, %{download_thumbnail: true})
+
+      assert {:ok, res} = DownloadOptionBuilder.build(media_item)
+
+      assert {:output, "thumbnail:/tmp/test/temp_downloads/%(title)S-thumb.%(ext)s"} in res
+    end
+
+    test "build_output_path_for/1 still returns the final media path", %{media_item: media_item} do
+      assert DownloadOptionBuilder.build_output_path_for(media_item) == "/tmp/test/media/%(title)S.%(ext)s"
+    end
+  end
+
   describe "build/1 when testing default options" do
     test "it includes default options", %{media_item: media_item} do
       assert {:ok, res} = DownloadOptionBuilder.build(media_item)

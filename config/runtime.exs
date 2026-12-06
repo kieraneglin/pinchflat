@@ -78,6 +78,8 @@ if config_env() == :prod do
   metadata_path = System.get_env("METADATA_PATH", Path.join([config_path, "metadata"]))
   extras_path = System.get_env("EXTRAS_PATH", Path.join([config_path, "extras"]))
   tmpfile_path = System.get_env("TMPFILE_PATH", Path.join([System.tmp_dir!(), "pinchflat", "data"]))
+  # Optional. Download here first, then move finished files into the media path
+  temp_download_path = System.get_env("TEMP_DOWNLOAD_PATH")
   # This one can be changed if you want
   tz_data_path = System.get_env("TZ_DATA_PATH", Path.join([extras_path, "elixir_tz_data"]))
   # For running PF as a podcast host on self-hosted environments
@@ -98,6 +100,7 @@ if config_env() == :prod do
     metadata_directory: metadata_path,
     extras_directory: extras_path,
     tmpfile_directory: tmpfile_path,
+    temp_download_directory: temp_download_path,
     dns_cluster_query: System.get_env("DNS_CLUSTER_QUERY"),
     expose_feed_endpoints: expose_feed_endpoints,
     # This is configured in application.ex

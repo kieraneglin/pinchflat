@@ -84,6 +84,57 @@ defmodule Pinchflat.Downloading.MediaDownloaderTest do
     end
   end
 
+  describe "download_for_media_item/3 when a temp download directory is configured" do
+    setup do
+      temp_dir = Path.join([System.tmp_dir!(), "test", "temp_downloads"])
+      media_dir = Application.get_env(:pinchflat, :media_directory)
+      Application.put_env(:pinchflat, :temp_download_directory, temp_dir)
+
+      on_exit(fn ->
+        Application.delete_env(:pinchflat, :temp_download_directory)
+        File.rm_rf!(temp_dir)
+        File.rm_rf!(Path.join(media_dir, "temp_download_test"))
+      end)
+
+      {:ok, temp_dir: temp_dir, media_dir: media_dir}
+    end
+
+    test "moves the download into the media directory and saves the final paths", %{
+      media_item: media_item,
+      temp_dir: temp_dir,
+      media_dir: media_dir
+    } do
+      staged_video = Path.join(temp_dir, "temp_download_test/Video.mp4")
+      staged_subtitle = Path.join(temp_dir, "temp_download_test/Video.en.srt")
+      File.mkdir_p!(Path.dirname(staged_video))
+      File.write!(staged_video, "video")
+      File.write!(staged_subtitle, "subtitle")
+
+      metadata =
+        :media_metadata
+        |> render_parsed_metadata()
+        |> Map.put("filepath", staged_video)
+        |> Map.put("requested_subtitles", %{"en" => %{"filepath" => staged_subtitle}})
+
+      expect(YtDlpRunnerMock, :run, 3, fn
+        _url, :get_downloadable_status, _opts, _ot, _addl -> {:ok, "{}"}
+        _url, :download_thumbnail, _opts, _ot, _addl -> {:ok, ""}
+        _url, :download, _opts, _ot, _addl -> {:ok, Phoenix.json_library().encode!(metadata)}
+      end)
+
+      assert {:ok, updated_media_item} = MediaDownloader.download_for_media_item(media_item)
+
+      final_video = Path.join(media_dir, "temp_download_test/Video.mp4")
+      final_subtitle = Path.join(media_dir, "temp_download_test/Video.en.srt")
+
+      assert updated_media_item.media_filepath == final_video
+      assert updated_media_item.subtitle_filepaths == [["en", final_subtitle]]
+      assert File.read!(final_video) == "video"
+      assert File.exists?(final_subtitle)
+      refute File.exists?(staged_video)
+    end
+  end
+
   describe "download_for_media_item/3 when testing non-downloadable media" do
     test "calls the download runner if the media is currently downloadable", %{media_item: media_item} do
       expect(YtDlpRunnerMock, :run, 3, fn
