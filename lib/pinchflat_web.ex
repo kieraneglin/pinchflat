@@ -54,9 +54,9 @@ defmodule PinchflatWeb do
 
   def live_view do
     quote do
-      use Phoenix.Component, global_prefixes: ~w(x-)
-
-      use Phoenix.LiveView
+      # Phoenix.LiveView brings in Phoenix.Component itself and passes options
+      # through; using both defined __phoenix_component_verify__/1 twice
+      use Phoenix.LiveView, global_prefixes: ~w(x-)
 
       alias Pinchflat.Settings
 
