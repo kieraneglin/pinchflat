@@ -70,11 +70,7 @@ defmodule PinchflatWeb.CustomComponents.TableComponents do
             :for={row <- @rows}
             class="flex flex-wrap items-center md:table-row py-3 md:py-0 border-b border-strokedark last:border-b-0 md:border-b-0 hover:bg-strokedark"
           >
-            <td
-              :for={col <- @col}
-              data-label={col[:label]}
-              class={cell_class(col)}
-            >
+            <td :for={col <- @col} data-label={col[:label]} class={cell_class(col)}>
               {render_slot(col, @row_item.(row))}
             </td>
           </tr>
