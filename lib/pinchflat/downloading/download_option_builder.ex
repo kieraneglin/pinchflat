@@ -7,6 +7,7 @@ defmodule Pinchflat.Downloading.DownloadOptionBuilder do
   alias Pinchflat.Sources.Source
   alias Pinchflat.Media.MediaItem
   alias Pinchflat.Downloading.OutputPathBuilder
+  alias Pinchflat.Downloading.TempDownloadMover
   alias Pinchflat.Downloading.QualityOptionBuilder
 
   alias Pinchflat.Utils.FilesystemUtils, as: FSUtils
@@ -184,17 +185,22 @@ defmodule Pinchflat.Downloading.DownloadOptionBuilder do
     Enum.map(config_filepaths, fn filepath -> {:config_locations, filepath} end)
   end
 
+  # The paths handed to yt-dlp for the actual download. These point into the temp
+  # download directory when one is configured (see TempDownloadMover); the
+  # public build_output_path_for/1 always returns the final media directory path.
   defp output_options(media_item_with_preloads) do
+    output_path_template = Sources.output_path_template(media_item_with_preloads.source)
+
     [
-      output: build_output_path_for(media_item_with_preloads)
+      output: build_output_path(output_path_template, media_item_with_preloads, TempDownloadMover.download_base_directory())
     ]
   end
 
-  defp build_output_path(string, media_item_with_preloads) do
+  defp build_output_path(string, media_item_with_preloads, base_directory \\ base_directory()) do
     additional_options_map = output_options_map(media_item_with_preloads)
     {:ok, output_path} = OutputPathBuilder.build(string, additional_options_map)
 
-    Path.join(base_directory(), output_path)
+    Path.join(base_directory, output_path)
   end
 
   defp output_options_map(media_item_with_preloads) do
@@ -223,7 +229,7 @@ defmodule Pinchflat.Downloading.DownloadOptionBuilder do
     |> String.split(~r{\.}, include_captures: true)
     |> List.insert_at(-3, "-thumb")
     |> Enum.join()
-    |> build_output_path(media_item_with_preloads)
+    |> build_output_path(media_item_with_preloads, TempDownloadMover.download_base_directory())
   end
 
   defp pad_int(integer, count \\ 2, padding \\ "0") do

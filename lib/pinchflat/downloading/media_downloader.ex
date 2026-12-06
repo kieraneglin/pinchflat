@@ -16,6 +16,7 @@ defmodule Pinchflat.Downloading.MediaDownloader do
   alias Pinchflat.Metadata.MetadataParser
   alias Pinchflat.Metadata.MetadataFileHelpers
   alias Pinchflat.Utils.FilesystemUtils
+  alias Pinchflat.Downloading.TempDownloadMover
   alias Pinchflat.Downloading.DownloadOptionBuilder
 
   alias Pinchflat.YtDlp.Media, as: YtDlpMedia
@@ -78,7 +79,15 @@ defmodule Pinchflat.Downloading.MediaDownloader do
 
     case download_with_options(media_item.original_url, media_with_preloads, output_filepath, override_opts) do
       {:ok, parsed_json} ->
-        update_media_item_from_parsed_json(media_with_preloads, parsed_json)
+        # No-op unless a temp download directory is configured. Must run before the
+        # JSON is parsed since the parser checks the files exist at the reported paths
+        case TempDownloadMover.move_to_media_directory(parsed_json) do
+          {:ok, moved_json} ->
+            update_media_item_from_parsed_json(media_with_preloads, moved_json)
+
+          {:error, message} ->
+            {:error, :download_failed, message}
+        end
 
       {:error, :unsuitable_for_download} ->
         message =
@@ -106,7 +115,8 @@ defmodule Pinchflat.Downloading.MediaDownloader do
 
   defp attempt_recovery_from_error(media_with_preloads, output_filepath, error_message) do
     with {:ok, contents} <- File.read(output_filepath),
-         {:ok, parsed_json} <- Phoenix.json_library().decode(contents) do
+         {:ok, decoded_json} <- Phoenix.json_library().decode(contents),
+         {:ok, parsed_json} <- TempDownloadMover.move_to_media_directory(decoded_json) do
       Logger.info("""
       Recovery from yt-dlp error seems possible. Updating media item ##{media_with_preloads.id}
       with parsed JSON from partial download attempt. Full download will be re-attemted in future
