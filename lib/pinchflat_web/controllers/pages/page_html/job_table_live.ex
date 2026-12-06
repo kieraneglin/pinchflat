@@ -16,24 +16,22 @@ defmodule Pinchflat.Pages.JobTableLive do
 
   def render(assigns) do
     ~H"""
-    <div class="max-w-full overflow-x-auto">
-      <.table rows={@tasks} table_class="text-white">
-        <:col :let={task} label="Task">
-          {worker_to_task_name(task.job.worker)}
-        </:col>
-        <:col :let={task} label="Subject" class="truncate max-w-xs">
-          <.subtle_link href={task_to_link(task)}>
-            {task_to_record_name(task)}
-          </.subtle_link>
-        </:col>
-        <:col :let={task} label="Attempt No.">
-          {task.job.attempt}
-        </:col>
-        <:col :let={task} label="Started At">
-          {format_datetime(task.job.attempted_at)}
-        </:col>
-      </.table>
-    </div>
+    <.table rows={@tasks} table_class="text-white">
+      <:col :let={task} label="Task">
+        {worker_to_task_name(task.job.worker)}
+      </:col>
+      <:col :let={task} label="Subject" class="truncate max-w-xs">
+        <.subtle_link href={task_to_link(task)}>
+          {task_to_record_name(task)}
+        </.subtle_link>
+      </:col>
+      <:col :let={task} label="Attempt No." mobile_hidden>
+        {task.job.attempt}
+      </:col>
+      <:col :let={task} label="Started At">
+        {format_datetime(task.job.attempted_at)}
+      </:col>
+    </.table>
     """
   end
 
