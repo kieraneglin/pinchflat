@@ -73,22 +73,7 @@ defmodule PinchflatWeb.CustomComponents.TableComponents do
             <td
               :for={col <- @col}
               data-label={col[:label]}
-              class={[
-                "px-4 py-1 md:py-5 md:order-none",
-                !sets_display?(col[:class]) && "flex items-center justify-between gap-4 md:table-cell",
-                # Labelled columns: full-width "label: value" lines below the title.
-                # Unlabelled ones (actions) sit on the title's line
-                if(labelled?(col),
-                  do: "order-3 w-full md:w-auto before:content-[attr(data-label)] before:shrink-0 before:text-bodydark2",
-                  else: "order-2"
-                ),
-                "md:before:content-none",
-                # The title: takes the rest of its line and truncates
-                "first:order-1 first:flex-1 first:min-w-0 first:w-auto first:block first:truncate",
-                "first:text-base first:font-semibold first:before:content-none md:first:table-cell",
-                col[:class],
-                col[:mobile_hidden] && "hidden md:table-cell"
-              ]}
+              class={cell_class(col)}
             >
               {render_slot(col, @row_item.(row))}
             </td>
@@ -97,6 +82,25 @@ defmodule PinchflatWeb.CustomComponents.TableComponents do
       </table>
     </div>
     """
+  end
+
+  defp cell_class(col) do
+    [
+      "px-4 py-1 md:py-5 md:order-none",
+      !sets_display?(col[:class]) && "flex items-center justify-between gap-4 md:table-cell",
+      # Labelled columns become full-width "label: value" lines below the title.
+      # Unlabelled ones (action buttons) sit on the title's line
+      if(labelled?(col),
+        do: "order-3 w-full md:w-auto before:content-[attr(data-label)] before:shrink-0 before:text-bodydark2",
+        else: "order-2"
+      ),
+      "md:before:content-none",
+      # The title takes the rest of its line and truncates
+      "first:order-1 first:flex-1 first:min-w-0 first:w-auto first:block first:truncate",
+      "first:text-base first:font-semibold first:before:content-none md:first:table-cell",
+      col[:class],
+      col[:mobile_hidden] && "hidden md:table-cell"
+    ]
   end
 
   defp labelled?(col), do: col[:label] not in [nil, ""]
