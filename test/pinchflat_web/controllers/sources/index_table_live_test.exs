@@ -122,7 +122,8 @@ defmodule PinchflatWeb.Sources.SourceLive.IndexTableLiveTest do
 
       {:ok, view, _html} = live_isolated(conn, IndexTableLive, session: create_session())
 
-      assert filter(view, "zzzz") =~ ~s(No sources match "zzzz")
+      # The quotes around the term are HTML-escaped in the rendered output
+      assert filter(view, "zzzz") =~ "No sources match &quot;zzzz&quot;"
     end
 
     test "paginates the filtered results from the first page", %{conn: conn} do
