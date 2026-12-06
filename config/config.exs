@@ -21,6 +21,10 @@ config :pinchflat,
   metadata_directory: "/config/metadata",
   extras_directory: "/config/extras",
   tmpfile_directory: Path.join([System.tmp_dir!(), "pinchflat", "data"]),
+  # If set, downloads are written here first and moved into media_directory once
+  # finished (see Pinchflat.Downloading.TempDownloadMover). nil downloads straight
+  # into media_directory.
+  temp_download_directory: nil,
   # Setting BASIC_AUTH_USERNAME and BASIC_AUTH_PASSWORD implies you want to use basic auth.
   # If either is unset, basic auth will not be used.
   basic_auth_username: "",

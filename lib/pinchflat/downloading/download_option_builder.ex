@@ -190,9 +190,10 @@ defmodule Pinchflat.Downloading.DownloadOptionBuilder do
   # public build_output_path_for/1 always returns the final media directory path.
   defp output_options(media_item_with_preloads) do
     output_path_template = Sources.output_path_template(media_item_with_preloads.source)
+    download_directory = TempDownloadMover.download_base_directory()
 
     [
-      output: build_output_path(output_path_template, media_item_with_preloads, TempDownloadMover.download_base_directory())
+      output: build_output_path(output_path_template, media_item_with_preloads, download_directory)
     ]
   end
 
