@@ -176,7 +176,7 @@ If you change this setting and it works well for you, please leave a comment on 
 | `JOURNAL_MODE`              | No        | `wal`                     | Set to `delete` if your config directory is stored on a network share (not recommended)                                                   |
 | `TZ_DATA_DIR`               | No        | `/etc/elixir_tzdata_data` | The container path where the timezone database is stored                                                                                  |
 | `BASE_ROUTE_PATH`           | No        | `/`                       | The base path for route generation. Useful when running behind certain reverse proxies - prefixes must be stripped.                       |
-| `CHECK_ORIGIN`              | No        | host of the request       | Origins allowed to open websockets. Comma-separated URLs if a reverse proxy rewrites `Host`, or `false` to disable. See below      |
+| `CHECK_ORIGIN`              | No        | host of the request       | Origins allowed to open websockets. Comma-separated URLs if a reverse proxy rewrites `Host`, or `false` to disable. See below             |
 | `YT_DLP_WORKER_CONCURRENCY` | No        | `2`                       | The number of concurrent workers that use `yt-dlp` _per queue_. Set to 1 if you're getting IP limited, otherwise don't touch it           |
 | `ENABLE_PROMETHEUS`         | No        | `false`                   | Setting to _any_ non-blank value will enable Prometheus. See [docs](https://github.com/kieraneglin/pinchflat/wiki/Prometheus-and-Grafana) |
 
