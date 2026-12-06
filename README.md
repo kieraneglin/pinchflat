@@ -176,12 +176,15 @@ If you change this setting and it works well for you, please leave a comment on 
 | `JOURNAL_MODE`              | No        | `wal`                     | Set to `delete` if your config directory is stored on a network share (not recommended)                                                   |
 | `TZ_DATA_DIR`               | No        | `/etc/elixir_tzdata_data` | The container path where the timezone database is stored                                                                                  |
 | `BASE_ROUTE_PATH`           | No        | `/`                       | The base path for route generation. Useful when running behind certain reverse proxies - prefixes must be stripped.                       |
+| `CHECK_ORIGIN`              | No        | host of the request       | Origins allowed to open websockets. Comma-separated URLs if a reverse proxy rewrites `Host`, or `false` to disable. See below      |
 | `YT_DLP_WORKER_CONCURRENCY` | No        | `2`                       | The number of concurrent workers that use `yt-dlp` _per queue_. Set to 1 if you're getting IP limited, otherwise don't touch it           |
 | `ENABLE_PROMETHEUS`         | No        | `false`                   | Setting to _any_ non-blank value will enable Prometheus. See [docs](https://github.com/kieraneglin/pinchflat/wiki/Prometheus-and-Grafana) |
 
 ### Reverse Proxies
 
 Pinchflat makes heavy use of websockets for real-time updates. If you're running Pinchflat behind a reverse proxy then you'll need to make sure it's configured to support websockets.
+
+Websocket connections are only accepted from the host the page was loaded from. If your proxy rewrites the `Host` header (nginx does unless you set `proxy_set_header Host $host;`), the live parts of the UI won't connect: either pass the original host through, or set `CHECK_ORIGIN` to the URL(s) you use, comma-separated (for example `https://pinchflat.example.com`). `CHECK_ORIGIN=false` turns the check off.
 
 ## EFF donations
 

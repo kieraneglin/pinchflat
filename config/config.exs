@@ -37,8 +37,11 @@ config :pinchflat, Pinchflat.Repo,
 # Configures the endpoint
 config :pinchflat, PinchflatWeb.Endpoint,
   url: [host: "localhost", port: 8945],
-  # NOTE: this must be updated if ever deployed traditionally (ie: not self-hosted)
-  check_origin: false,
+  # Self-hosted instances are reached under any hostname or IP, so origins can't be
+  # listed up front. :conn accepts websocket connections whose Origin matches the
+  # host the request arrived on, which still blocks other sites from opening a
+  # LiveView socket with the user's cookies (cross-site websocket hijacking).
+  check_origin: :conn,
   adapter: Phoenix.Endpoint.Cowboy2Adapter,
   render_errors: [
     formats: [html: PinchflatWeb.ErrorHTML, json: PinchflatWeb.ErrorJSON],
