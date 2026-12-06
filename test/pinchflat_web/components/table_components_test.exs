@@ -39,6 +39,15 @@ defmodule PinchflatWeb.CustomComponents.TableComponentsTest do
       refute html =~ ~r/<td[^>]*data-label="Name"[^>]*hidden md:table-cell/
     end
 
+    test "puts unlabelled (action) columns on the title's line and the rest below", %{html: html} do
+      [actions_cell] = Regex.run(~r/<td[^>]*data-label=""[^>]*>/, html)
+      [size_cell] = Regex.run(~r/<td[^>]*data-label="Size"[^>]*>/, html)
+
+      assert actions_cell =~ "order-2"
+      assert size_cell =~ "order-3 w-full"
+      assert html =~ "first:order-1 first:flex-1 first:min-w-0"
+    end
+
     test "keeps the display class of columns that set their own", %{html: html} do
       [actions_cell] = Regex.run(~r/<td[^>]*data-label=""[^>]*>/, html)
 

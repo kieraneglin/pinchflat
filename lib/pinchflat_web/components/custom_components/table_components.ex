@@ -32,11 +32,13 @@ defmodule PinchflatWeb.CustomComponents.TableComponents do
       doc: "leaves the column out of the card layout used on small screens. Use for secondary columns"
   end
 
-  # Below the md breakpoint each row is shown as a card instead of a table row: the
-  # first column is the card's title and every other column becomes a "label: value"
-  # line (the label comes from the cell's data-label attribute). This is done with
-  # CSS on the same markup, not a second rendering, so stateful content such as
-  # live components is only rendered once.
+  # Below the md breakpoint each row is shown as a card instead of a table row. The
+  # first column is the card's title, sharing its line with any unlabelled columns
+  # (action buttons such as edit) and truncating to make room for them. Every other
+  # column becomes a full-width "label: value" line below (the label comes from the
+  # cell's data-label attribute). This is done with CSS on the same markup, not a
+  # second rendering, so stateful content such as live components is only rendered
+  # once.
   #
   # On wider screens it's a normal table that scrolls horizontally inside its own
   # wrapper, so anything after it (eg: pagination) stays in view.
@@ -66,17 +68,24 @@ defmodule PinchflatWeb.CustomComponents.TableComponents do
         <tbody class="block md:table-row-group">
           <tr
             :for={row <- @rows}
-            class="block md:table-row py-3 md:py-0 border-b border-strokedark last:border-b-0 md:border-b-0 hover:bg-strokedark"
+            class="flex flex-wrap items-center md:table-row py-3 md:py-0 border-b border-strokedark last:border-b-0 md:border-b-0 hover:bg-strokedark"
           >
             <td
               :for={col <- @col}
               data-label={col[:label]}
               class={[
-                "px-4 py-1 md:py-5",
+                "px-4 py-1 md:py-5 md:order-none",
                 !sets_display?(col[:class]) && "flex items-center justify-between gap-4 md:table-cell",
-                labelled?(col) && "before:content-[attr(data-label)] before:shrink-0 before:text-bodydark2",
+                # Labelled columns: full-width "label: value" lines below the title.
+                # Unlabelled ones (actions) sit on the title's line
+                if(labelled?(col),
+                  do: "order-3 w-full md:w-auto before:content-[attr(data-label)] before:shrink-0 before:text-bodydark2",
+                  else: "order-2"
+                ),
                 "md:before:content-none",
-                "first:block first:text-base first:font-semibold first:before:content-none md:first:table-cell",
+                # The title: takes the rest of its line and truncates
+                "first:order-1 first:flex-1 first:min-w-0 first:w-auto first:block first:truncate",
+                "first:text-base first:font-semibold first:before:content-none md:first:table-cell",
                 col[:class],
                 col[:mobile_hidden] && "hidden md:table-cell"
               ]}
