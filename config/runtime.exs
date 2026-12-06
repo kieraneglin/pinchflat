@@ -86,6 +86,17 @@ if config_env() == :prod do
   journal_mode = String.to_existing_atom(System.get_env("JOURNAL_MODE", "wal"))
   # For running PF in a subdirectory via a reverse proxy
   base_route_path = System.get_env("BASE_ROUTE_PATH", "/")
+  # Which origins may open LiveView websockets. Default (:conn) accepts the host the
+  # request arrived on. Set to a comma-separated list of origins if a reverse proxy
+  # rewrites the Host header, or "false" to disable the check.
+  check_origin =
+    case System.get_env("CHECK_ORIGIN") do
+      nil -> :conn
+      "" -> :conn
+      "false" -> false
+      origins -> String.split(origins, ",", trim: true)
+    end
+
   enable_ipv6 = String.length(System.get_env("ENABLE_IPV6", "")) > 0
   enable_prometheus = String.length(System.get_env("ENABLE_PROMETHEUS", "")) > 0
 
@@ -149,7 +160,8 @@ if config_env() == :prod do
       port: String.to_integer(System.get_env("PORT") || "4000")
     ],
     url: [path: base_route_path],
-    secret_key_base: secret_key_base
+    secret_key_base: secret_key_base,
+    check_origin: check_origin
 
   config :pinchflat, :logger, [
     {:handler, :file_log, :logger_std_h,

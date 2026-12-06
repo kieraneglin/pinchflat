@@ -21,7 +21,7 @@ defmodule Pinchflat.DataCase do
     quote do
       alias Pinchflat.Repo
 
-      use Oban.Testing, repo: Repo
+      use Oban.Testing, repo: Repo, engine: Oban.Engines.Lite, notifier: Oban.Notifiers.PG
 
       import Mox
       import Ecto
