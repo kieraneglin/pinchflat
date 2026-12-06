@@ -43,7 +43,7 @@ defmodule PinchflatWeb.CustomComponents.TableComponentsTest do
       [actions_cell] = Regex.run(~r/<td[^>]*data-label=""[^>]*>/, html)
       [size_cell] = Regex.run(~r/<td[^>]*data-label="Size"[^>]*>/, html)
 
-      assert actions_cell =~ "order-2"
+      assert actions_cell =~ "order-2 ml-auto"
       assert size_cell =~ "order-3 w-full"
       assert html =~ "first:order-1 first:flex-1 first:min-w-0"
     end

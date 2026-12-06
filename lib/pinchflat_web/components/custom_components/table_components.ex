@@ -85,10 +85,14 @@ defmodule PinchflatWeb.CustomComponents.TableComponents do
       "px-4 py-1 md:py-5 md:order-none",
       !sets_display?(col[:class]) && "flex items-center justify-between gap-4 md:table-cell",
       # Labelled columns become full-width "label: value" lines below the title.
-      # Unlabelled ones (action buttons) sit on the title's line
+      # Unlabelled ones (action buttons) sit on the title's line, pushed to its
+      # right edge even when the title has a max width (eg: max-w-xs). Margins
+      # don't apply to table cells, so ml-auto has no effect on wider screens.
+      # Their buttons' own side margins are dropped on small screens so they line
+      # up with the values below
       if(labelled?(col),
         do: "order-3 w-full md:w-auto before:content-[attr(data-label)] before:shrink-0 before:text-bodydark2",
-        else: "order-2"
+        else: "order-2 ml-auto max-md:[&>*]:mx-0"
       ),
       "md:before:content-none",
       # The title takes the rest of its line and truncates
